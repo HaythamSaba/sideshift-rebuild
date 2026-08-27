@@ -7,6 +7,8 @@ import { LinkCard } from "@/components/ui/card";
 import { ApplicationStatusBadge } from "@/components/creator/status-badge";
 import { EmptyState } from "@/components/shared/empty-state";
 
+export const metadata = { title: "My applications" };
+
 export default async function ApplicationsPage() {
   const profile = await requireRole("creator");
   const applications = await getApplicationsByCreator(profile.id);

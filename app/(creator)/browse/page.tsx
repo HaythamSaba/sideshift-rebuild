@@ -12,6 +12,8 @@ function pick<T extends string>(value: string | undefined, allowed: readonly T[]
     : undefined;
 }
 
+export const metadata = { title: "Browse campaigns" };
+
 export default async function BrowsePage({
   searchParams,
 }: {

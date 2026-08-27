@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import type { Brief, Industry, Platform } from "@/lib/types";
 
@@ -29,16 +30,16 @@ export async function getOpenBriefs(
   return (data ?? []) as BriefWithBrand[];
 }
 
-// A single open campaign for the creator-facing detail page.
-export async function getOpenBriefById(
-  id: string,
-): Promise<BriefWithBrand | null> {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("briefs")
-    .select("*, brand:profiles(display_name, company_name)")
-    .eq("id", id)
-    .maybeSingle();
+// A single open campaign for the creator-facing detail page. Cached per-request.
+export const getOpenBriefById = cache(
+  async (id: string): Promise<BriefWithBrand | null> => {
+    const supabase = await createClient();
+    const { data } = await supabase
+      .from("briefs")
+      .select("*, brand:profiles(display_name, company_name)")
+      .eq("id", id)
+      .maybeSingle();
 
-  return (data as BriefWithBrand) ?? null;
-}
+    return (data as BriefWithBrand) ?? null;
+  },
+);

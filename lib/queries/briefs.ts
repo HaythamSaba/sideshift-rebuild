@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import type { Brief } from "@/lib/types";
 
@@ -15,16 +16,19 @@ export async function getBriefsByBrand(brandId: string): Promise<Brief[]> {
 }
 
 // A single campaign. RLS keeps a brand from reading another brand's draft.
-export async function getBriefById(id: string): Promise<Brief | null> {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("briefs")
-    .select("*")
-    .eq("id", id)
-    .maybeSingle();
+// Cached per-request so page + generateMetadata share one query.
+export const getBriefById = cache(
+  async (id: string): Promise<Brief | null> => {
+    const supabase = await createClient();
+    const { data } = await supabase
+      .from("briefs")
+      .select("*")
+      .eq("id", id)
+      .maybeSingle();
 
-  return (data as Brief) ?? null;
-}
+    return (data as Brief) ?? null;
+  },
+);
 
 export type BriefStats = {
   total: number;

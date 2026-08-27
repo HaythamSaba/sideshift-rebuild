@@ -8,8 +8,12 @@ const geistSans = Geist({
 });
 
 export const metadata: Metadata = {
-  title: "SideShift",
-  description: "Creator-marketing marketplace — briefs, matches, payouts.",
+  title: {
+    default: "SideShift",
+    template: "%s · SideShift",
+  },
+  description:
+    "Creator-marketing marketplace — post a campaign, creators apply, approve in a few clicks, pay out in one pass.",
 };
 
 export default function RootLayout({

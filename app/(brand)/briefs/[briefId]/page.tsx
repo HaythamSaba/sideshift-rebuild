@@ -10,6 +10,16 @@ import { Badge } from "@/components/ui/badge";
 import { ApplicantRow } from "@/components/brand/applicant-row";
 import { EmptyState } from "@/components/shared/empty-state";
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ briefId: string }>;
+}) {
+  const { briefId } = await params;
+  const brief = await getBriefById(briefId);
+  return { title: brief?.title ?? "Campaign" };
+}
+
 export default async function BriefDetailPage({
   params,
 }: {

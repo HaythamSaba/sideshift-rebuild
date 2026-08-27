@@ -12,6 +12,16 @@ import {
 import { Card } from "@/components/ui/card";
 import { ApplyForm } from "@/components/creator/apply-form";
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ briefId: string }>;
+}) {
+  const { briefId } = await params;
+  const brief = await getOpenBriefById(briefId);
+  return { title: brief?.title ?? "Campaign" };
+}
+
 export default async function BrowseBriefPage({
   params,
 }: {

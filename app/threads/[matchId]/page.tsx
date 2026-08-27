@@ -10,6 +10,16 @@ import { DealPanel } from "@/components/thread/deal-panel";
 import { ThreadMessages } from "@/components/thread/thread-messages";
 import { MessageComposer } from "@/components/thread/message-composer";
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ matchId: string }>;
+}) {
+  const { matchId } = await params;
+  const match = await getMatchById(matchId);
+  return { title: match?.brief?.title ?? "Thread" };
+}
+
 export default async function ThreadPage({
   params,
 }: {

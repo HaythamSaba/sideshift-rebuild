@@ -2,6 +2,8 @@ import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { NewBriefForm } from "@/components/brand/new-brief-form";
 
+export const metadata = { title: "Launch a campaign" };
+
 export default async function NewBriefPage() {
   await requireRole("brand");
 

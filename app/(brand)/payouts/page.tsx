@@ -10,6 +10,8 @@ function compactNumber(n: number) {
   return new Intl.NumberFormat("en-US", { notation: "compact" }).format(n);
 }
 
+export const metadata = { title: "Payouts" };
+
 export default async function PayoutsPage() {
   const profile = await requireRole("brand");
   const rows = await getPayoutRows(profile.id);

@@ -6,6 +6,8 @@ import { StatTile } from "@/components/brand/stat-tile";
 import { BriefCard } from "@/components/brand/brief-card";
 import { EmptyState } from "@/components/shared/empty-state";
 
+export const metadata = { title: "Campaigns" };
+
 export default async function BrandDashboardPage() {
   const profile = await requireRole("brand");
   const briefs = await getBriefsByBrand(profile.id);
