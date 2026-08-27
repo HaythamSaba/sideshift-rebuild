@@ -58,6 +58,13 @@ export type ApplicationStatus =
 export type MatchStatus = "active" | "completed" | "cancelled";
 export type PayoutStatus = "unpaid" | "paid";
 
+export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
+  pending: "Applied",
+  approved: "Approved",
+  rejected: "Declined",
+  withdrawn: "Withdrawn",
+};
+
 export interface Profile {
   id: string;
   role: Role;

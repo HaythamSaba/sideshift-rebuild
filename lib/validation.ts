@@ -49,6 +49,18 @@ export const briefSchema = z.object({
 
 export type BriefInput = z.infer<typeof briefSchema>;
 
+export const applicationSchema = z.object({
+  briefId: z.string().uuid(),
+  pitch: z
+    .string()
+    .trim()
+    .min(10, "Tell the brand why you're a fit (at least 10 characters)")
+    .max(2000),
+  rate: optionalAmount,
+});
+
+export type ApplicationInput = z.infer<typeof applicationSchema>;
+
 export const signupSchema = z.object({
   email: z.string().email("Enter a valid email"),
   password: z.string().min(8, "Password must be at least 8 characters"),

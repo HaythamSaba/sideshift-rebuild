@@ -12,7 +12,7 @@ const NAV: Record<Profile["role"], NavItem[]> = {
     { href: "/payouts", label: "Payouts" },
   ],
   creator: [
-    { href: "/browse", label: "Browse briefs" },
+    { href: "/browse", label: "Browse campaigns" },
     { href: "/applications", label: "My applications" },
   ],
 };
