@@ -2,10 +2,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { getBriefById } from "@/lib/queries/briefs";
+import { getApplicantsForBrief } from "@/lib/queries/applications";
 import { usd, shortDate } from "@/lib/format";
 import { INDUSTRY_LABELS, PLATFORM_LABELS } from "@/lib/types";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { ApplicantRow } from "@/components/brand/applicant-row";
+import { EmptyState } from "@/components/shared/empty-state";
 
 export default async function BriefDetailPage({
   params,
@@ -17,6 +20,11 @@ export default async function BriefDetailPage({
   const brief = await getBriefById(briefId);
 
   if (!brief || brief.brand_id !== profile.id) notFound();
+
+  const applicants = await getApplicantsForBrief(briefId);
+  const approvedCount = applicants.filter(
+    (a) => a.status === "approved",
+  ).length;
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -76,9 +84,31 @@ export default async function BriefDetailPage({
         </p>
       </div>
 
-      <Card className="bg-blue-50/40 p-4 text-sm text-zinc-500 dark:bg-blue-950/10">
-        Applicants show up here once creators start applying (M3).
-      </Card>
+      <div className="space-y-3">
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+            Applicants{applicants.length ? ` (${applicants.length})` : ""}
+          </h2>
+          {approvedCount > 0 ? (
+            <span className="text-sm text-zinc-500">
+              {approvedCount} approved
+            </span>
+          ) : null}
+        </div>
+
+        {applicants.length === 0 ? (
+          <EmptyState
+            title="No applicants yet"
+            body="Vetted creators usually start applying within 24 hours of a campaign going live."
+          />
+        ) : (
+          <div className="space-y-3">
+            {applicants.map((applicant) => (
+              <ApplicantRow key={applicant.id} applicant={applicant} />
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
