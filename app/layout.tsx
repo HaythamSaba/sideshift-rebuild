@@ -8,7 +8,7 @@ const geistSans = Geist({
 });
 
 export const metadata: Metadata = {
-  title: "sideshift",
+  title: "SideShift",
   description: "Creator-marketing marketplace — briefs, matches, payouts.",
 };
 

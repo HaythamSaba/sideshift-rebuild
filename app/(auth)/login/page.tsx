@@ -18,7 +18,7 @@ export default function LoginPage() {
           Log in
         </h1>
         <p className="mt-1 text-sm text-zinc-500">
-          Welcome back to sideshift.
+          Welcome back to SideShift.
         </p>
       </div>
 
