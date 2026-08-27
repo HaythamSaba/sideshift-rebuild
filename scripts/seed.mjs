@@ -168,7 +168,7 @@ const campaigns = [
     industry: "beauty",
     budget_total: 8000,
     budget_per_creator: 400,
-    reference_link: "https://glowlabs.co",
+    reference_link: "https://sideshift.app",
     description:
       "3 TikToks per creator, 15–30s each. Show the serum in a real morning routine. Hook in the first 2 seconds. No competitor mentions. Deliver raw + captioned versions within 10 days.",
     created_at: daysAgo(9),
@@ -181,7 +181,7 @@ const campaigns = [
     industry: "beauty",
     budget_total: 5000,
     budget_per_creator: 350,
-    reference_link: "https://glowlabs.co",
+    reference_link: "https://sideshift.app",
     description:
       "1–2 Reels per creator. Natural light, minimal edits. Show the product in a real get-ready-with-me. Keep the label visible in at least one shot.",
     created_at: daysAgo(6),
@@ -194,7 +194,7 @@ const campaigns = [
     industry: "tech_saas",
     budget_total: 12000,
     budget_per_creator: 600,
-    reference_link: "https://apps.apple.com/app/northwind",
+    reference_link: "https://sideshift.app",
     description:
       "2 Shorts per creator, under 60s. Walk through the first-run experience and land the 'aha' moment fast. CTA: download link in the description.",
     created_at: daysAgo(4),
@@ -207,7 +207,7 @@ const campaigns = [
     industry: "tech_saas",
     budget_total: 6000,
     budget_per_creator: 450,
-    reference_link: "https://northwindapps.co",
+    reference_link: "https://sideshift.app",
     description:
       "1 TikTok per creator. Screen-record a real workflow end to end. Under 45s. Punchy first line — no long intro.",
     created_at: daysAgo(2),

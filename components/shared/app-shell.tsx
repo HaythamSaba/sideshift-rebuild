@@ -26,7 +26,7 @@ export function AppShell({
 }) {
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <header className="border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
+      <header className="sticky top-0 z-20 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/90">
         <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-6 px-4">
           <Link href="/" className="text-base text-zinc-900 dark:text-zinc-100">
             <Wordmark />
