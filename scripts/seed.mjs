@@ -9,8 +9,9 @@
 // applications / matches / messages) and rebuilds the demo dataset. Without
 // --reset the script refuses to run.
 
+// Uses plain fetch against the Auth Admin API + PostgREST — no @supabase/
+// supabase-js, so no realtime-js / WebSocket dependency (Node 20 friendly).
 import { readFileSync } from "node:fs";
-import { createClient } from "@supabase/supabase-js";
 
 if (!process.argv.includes("--reset")) {
   console.error(
@@ -52,9 +53,46 @@ if (!url || !serviceKey) {
   process.exit(1);
 }
 
-const db = createClient(url, serviceKey, {
-  auth: { autoRefreshToken: false, persistSession: false },
-});
+const base = url.replace(/\/$/, "");
+const authHeaders = {
+  apikey: serviceKey,
+  Authorization: `Bearer ${serviceKey}`,
+  "Content-Type": "application/json",
+};
+
+async function api(path, init = {}) {
+  const res = await fetch(`${base}${path}`, {
+    ...init,
+    headers: { ...authHeaders, ...(init.headers ?? {}) },
+  });
+  const text = await res.text();
+  if (!res.ok) {
+    throw new Error(`${init.method ?? "GET"} ${path} -> ${res.status} ${text}`);
+  }
+  return text ? JSON.parse(text) : null;
+}
+
+// PostgREST insert — returns the inserted row.
+async function insert(table, row) {
+  const rows = await api(`/rest/v1/${table}`, {
+    method: "POST",
+    headers: { Prefer: "return=representation" },
+    body: JSON.stringify(row),
+  });
+  return rows[0];
+}
+
+async function listUsers(page) {
+  const data = await api(`/auth/v1/admin/users?page=${page}&per_page=200`);
+  return data.users ?? [];
+}
+const createAuthUser = (email, password) =>
+  api("/auth/v1/admin/users", {
+    method: "POST",
+    body: JSON.stringify({ email, password, email_confirm: true }),
+  });
+const deleteAuthUser = (id) =>
+  api(`/auth/v1/admin/users/${id}`, { method: "DELETE" });
 
 const PASSWORD = "demopass123";
 const daysAgo = (n) => new Date(Date.now() - n * 86_400_000).toISOString();
@@ -312,27 +350,26 @@ async function wipe() {
   console.log("Deleting all auth users (cascades to all data)…");
   let deleted = 0;
   for (let page = 1; ; page++) {
-    const { data, error } = await db.auth.admin.listUsers({ page, perPage: 200 });
-    if (error) throw error;
-    if (data.users.length === 0) break;
-    for (const u of data.users) {
-      await db.auth.admin.deleteUser(u.id);
+    const users = await listUsers(page);
+    if (users.length === 0) break;
+    for (const u of users) {
+      await deleteAuthUser(u.id);
       deleted++;
     }
-    if (data.users.length < 200) break;
+    if (users.length < 200) break;
   }
   console.log(`  removed ${deleted} users`);
 }
 
 async function makeUser(spec, role) {
-  const { data, error } = await db.auth.admin.createUser({
-    email: spec.email,
-    password: PASSWORD,
-    email_confirm: true,
-  });
-  if (error) throw new Error(`createUser ${spec.email}: ${error.message}`);
-  const id = data.user.id;
-  const { error: pErr } = await db.from("profiles").insert({
+  let user;
+  try {
+    user = await createAuthUser(spec.email, PASSWORD);
+  } catch (e) {
+    throw new Error(`createUser ${spec.email}: ${e.message}`);
+  }
+  const id = user.id;
+  await insert("profiles", {
     id,
     role,
     display_name: spec.display_name,
@@ -340,7 +377,6 @@ async function makeUser(spec, role) {
     bio: spec.bio ?? null,
     primary_platform: spec.primary_platform ?? null,
   });
-  if (pErr) throw new Error(`profile ${spec.email}: ${pErr.message}`);
   return id;
 }
 
@@ -354,42 +390,32 @@ async function main() {
 
   const briefId = {};
   for (const c of campaigns) {
-    const { data, error } = await db
-      .from("briefs")
-      .insert({
-        brand_id: id[c.brand],
-        title: c.title,
-        description: c.description,
-        platform: c.platform,
-        industry: c.industry,
-        budget_total: c.budget_total,
-        budget_per_creator: c.budget_per_creator,
-        reference_link: c.reference_link,
-        status: "open",
-        created_at: c.created_at,
-      })
-      .select("id")
-      .single();
-    if (error) throw new Error(`brief ${c.title}: ${error.message}`);
-    briefId[c.key] = data.id;
+    const row = await insert("briefs", {
+      brand_id: id[c.brand],
+      title: c.title,
+      description: c.description,
+      platform: c.platform,
+      industry: c.industry,
+      budget_total: c.budget_total,
+      budget_per_creator: c.budget_per_creator,
+      reference_link: c.reference_link,
+      status: "open",
+      created_at: c.created_at,
+    });
+    briefId[c.key] = row.id;
   }
   console.log(`Created ${campaigns.length} campaigns`);
 
   const appId = {}; // `${campaign}:${creator}` -> uuid
   for (const [camp, cr, status, rate, pitch] of applications) {
-    const { data, error } = await db
-      .from("applications")
-      .insert({
-        brief_id: briefId[camp],
-        creator_id: id[cr],
-        pitch,
-        rate,
-        status,
-      })
-      .select("id")
-      .single();
-    if (error) throw new Error(`application ${camp}/${cr}: ${error.message}`);
-    appId[`${camp}:${cr}`] = data.id;
+    const row = await insert("applications", {
+      brief_id: briefId[camp],
+      creator_id: id[cr],
+      pitch,
+      rate,
+      status,
+    });
+    appId[`${camp}:${cr}`] = row.id;
   }
   console.log(`Created ${applications.length} applications`);
 
@@ -405,37 +431,31 @@ async function main() {
     paidDays,
   ] of matches) {
     const c = campaigns.find((x) => x.key === camp);
-    const { data, error } = await db
-      .from("matches")
-      .insert({
-        application_id: appId[`${camp}:${cr}`],
-        brief_id: briefId[camp],
-        brand_id: id[c.brand],
-        creator_id: id[cr],
-        agreed_amount: agreed,
-        payout_status: paid ? "paid" : "unpaid",
-        paid_at: paid ? daysAgo(paidDays) : null,
-        views,
-        engagements,
-        post_url,
-      })
-      .select("id")
-      .single();
-    if (error) throw new Error(`match ${camp}/${cr}: ${error.message}`);
-    matchId[`${camp}:${cr}`] = data.id;
+    const row = await insert("matches", {
+      application_id: appId[`${camp}:${cr}`],
+      brief_id: briefId[camp],
+      brand_id: id[c.brand],
+      creator_id: id[cr],
+      agreed_amount: agreed,
+      payout_status: paid ? "paid" : "unpaid",
+      paid_at: paid ? daysAgo(paidDays) : null,
+      views,
+      engagements,
+      post_url,
+    });
+    matchId[`${camp}:${cr}`] = row.id;
   }
   console.log(`Created ${matches.length} matches`);
 
   for (const [camp, cr, senderRole, body, hrs] of messages) {
     const c = campaigns.find((x) => x.key === camp);
     const senderId = senderRole === "brand" ? id[c.brand] : id[cr];
-    const { error } = await db.from("messages").insert({
+    await insert("messages", {
       match_id: matchId[`${camp}:${cr}`],
       sender_id: senderId,
       body,
       created_at: hoursAgo(hrs),
     });
-    if (error) throw new Error(`message ${camp}/${cr}: ${error.message}`);
   }
   console.log(`Created ${messages.length} messages`);
 
