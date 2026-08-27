@@ -57,23 +57,40 @@ export type ApplicationWithBrief = Application & {
         "id" | "title" | "platform" | "industry" | "budget_total" | "status"
       > & { brand: { display_name: string } | null })
     | null;
+  match_id: string | null;
 };
 
-// A creator's own applications, newest first, with the campaign they applied to.
+// A creator's own applications, newest first, with the campaign they applied to
+// and the thread id for any that were approved.
 export async function getApplicationsByCreator(
   creatorId: string,
 ): Promise<ApplicationWithBrief[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("applications")
-    .select(
-      "*, brief:briefs(id, title, platform, industry, budget_total, status, brand:profiles(display_name))",
-    )
-    .eq("creator_id", creatorId)
-    .order("created_at", { ascending: false });
+
+  const [{ data, error }, { data: matches }] = await Promise.all([
+    supabase
+      .from("applications")
+      .select(
+        "*, brief:briefs(id, title, platform, industry, budget_total, status, brand:profiles(display_name))",
+      )
+      .eq("creator_id", creatorId)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("matches")
+      .select("id, application_id")
+      .eq("creator_id", creatorId),
+  ]);
 
   if (error) throw error;
-  return (data ?? []) as ApplicationWithBrief[];
+
+  const matchByApp = new Map(
+    (matches ?? []).map((m) => [m.application_id as string, m.id as string]),
+  );
+
+  return (data ?? []).map((a) => ({
+    ...(a as ApplicationWithBrief),
+    match_id: matchByApp.get(a.id) ?? null,
+  }));
 }
 
 // The creator's existing application to a given campaign, if any.

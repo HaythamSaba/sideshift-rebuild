@@ -31,10 +31,15 @@ export default async function ApplicationsPage() {
         <div className="space-y-3">
           {applications.map((app) => {
             const brief = app.brief;
+            const href = app.match_id
+              ? `/threads/${app.match_id}`
+              : brief
+                ? `/browse/${brief.id}`
+                : "/browse";
             return (
               <LinkCard
                 key={app.id}
-                href={brief ? `/browse/${brief.id}` : "/browse"}
+                href={href}
                 className="flex items-start justify-between gap-3 p-4"
               >
                 <div>
@@ -57,6 +62,7 @@ export default async function ApplicationsPage() {
                   <p className="mt-1 text-xs text-zinc-400">
                     Applied {shortDate(app.created_at)}
                     {app.rate ? ` · asked ${usd(app.rate)}` : ""}
+                    {app.match_id ? " · open thread →" : ""}
                   </p>
                 </div>
                 <ApplicationStatusBadge status={app.status} />
