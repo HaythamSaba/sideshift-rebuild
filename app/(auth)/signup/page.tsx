@@ -40,7 +40,7 @@ export default function SignupPage() {
               className={cn(
                 "rounded-lg border p-3 text-left transition-colors",
                 role === r.value
-                  ? "border-indigo-600 bg-indigo-50 dark:bg-indigo-950/40"
+                  ? "border-zinc-900 bg-zinc-50 dark:border-zinc-100 dark:bg-zinc-900"
                   : "border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800",
               )}
             >
@@ -93,7 +93,7 @@ export default function SignupPage() {
 
       <p className="text-center text-sm text-zinc-500">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-indigo-600 hover:underline">
+        <Link href="/login" className="font-medium text-zinc-900 underline underline-offset-2 dark:text-zinc-100">
           Log in
         </Link>
       </p>

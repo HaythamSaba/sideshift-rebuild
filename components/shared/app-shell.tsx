@@ -2,12 +2,13 @@ import Link from "next/link";
 import type { Profile } from "@/lib/types";
 import { LogoutButton } from "@/components/shared/logout-button";
 import { NavLink } from "@/components/shared/nav-link";
+import { Wordmark } from "@/components/shared/wordmark";
 
 type NavItem = { href: string; label: string };
 
 const NAV: Record<Profile["role"], NavItem[]> = {
   brand: [
-    { href: "/dashboard", label: "Briefs" },
+    { href: "/dashboard", label: "Campaigns" },
     { href: "/payouts", label: "Payouts" },
   ],
   creator: [
@@ -27,11 +28,8 @@ export function AppShell({
     <div className="flex min-h-full flex-1 flex-col">
       <header className="border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
         <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-6 px-4">
-          <Link
-            href="/"
-            className="text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-100"
-          >
-            sideshift
+          <Link href="/" className="text-base text-zinc-900 dark:text-zinc-100">
+            <Wordmark />
           </Link>
           <nav className="flex items-center gap-1">
             {NAV[profile.role].map((item) => (

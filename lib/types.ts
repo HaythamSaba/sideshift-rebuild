@@ -3,28 +3,51 @@
 
 export type Role = "brand" | "creator";
 
-export const PLATFORMS = [
-  "instagram",
-  "tiktok",
-  "youtube",
-  "x",
-  "twitch",
-] as const;
+// Platform + industry taxonomies mirror the real SideShift site. DB stores the
+// slug; the UI renders the label.
+export const PLATFORMS = ["instagram", "tiktok", "youtube", "facebook"] as const;
 export type Platform = (typeof PLATFORMS)[number];
 
+export const PLATFORM_LABELS: Record<Platform, string> = {
+  instagram: "Instagram",
+  tiktok: "TikTok",
+  youtube: "YouTube",
+  facebook: "Facebook",
+};
+
+export const PLATFORM_HINTS: Record<Platform, string> = {
+  instagram: "Reels, Stories & Feed",
+  tiktok: "Viral short-form",
+  youtube: "Shorts & long-form",
+  facebook: "Feed & Reels",
+};
+
 export const INDUSTRIES = [
-  "beauty",
   "fashion",
-  "fitness",
-  "gaming",
-  "food",
-  "tech",
-  "finance",
+  "tech_saas",
+  "cpg",
+  "beauty",
+  "food_bev",
+  "health",
+  "ecommerce",
   "travel",
-  "lifestyle",
-  "other",
+  "gaming",
+  "financial",
 ] as const;
 export type Industry = (typeof INDUSTRIES)[number];
+
+export const INDUSTRY_LABELS: Record<Industry, string> = {
+  fashion: "Fashion & Clothing",
+  tech_saas: "Tech & SaaS",
+  cpg: "CPG",
+  beauty: "Beauty & Skincare",
+  food_bev: "Food & Beverage",
+  health: "Health & Wellness",
+  ecommerce: "E-Commerce",
+  travel: "Travel & Hospitality",
+  gaming: "Gaming",
+  financial: "Financial Services",
+};
 
 export type BriefStatus = "open" | "closed" | "archived";
 export type ApplicationStatus =
