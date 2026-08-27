@@ -110,6 +110,9 @@ export interface Match {
   agreed_amount: number | null;
   payout_status: PayoutStatus;
   paid_at: string | null;
+  post_url: string | null;
+  views: number;
+  engagements: number;
   created_at: string;
 }
 
