@@ -3,10 +3,12 @@ import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { getBriefById } from "@/lib/queries/briefs";
 import { getApplicantsForBrief } from "@/lib/queries/applications";
+import { setBriefStatusAction } from "@/lib/actions/briefs";
 import { usd, shortDate } from "@/lib/format";
 import { INDUSTRY_LABELS, PLATFORM_LABELS } from "@/lib/types";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { ApplicantRow } from "@/components/brand/applicant-row";
 import { EmptyState } from "@/components/shared/empty-state";
 
@@ -51,9 +53,25 @@ export default async function BriefDetailPage({
             {brief.status}
           </Badge>
         </div>
-        <p className="mt-1 text-sm text-zinc-500">
-          Posted {shortDate(brief.created_at)}
-        </p>
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-zinc-500">
+            Posted {shortDate(brief.created_at)}
+            {brief.status === "closed"
+              ? " · closed to new applications"
+              : ""}
+          </p>
+          <form action={setBriefStatusAction}>
+            <input type="hidden" name="briefId" value={brief.id} />
+            <input
+              type="hidden"
+              name="status"
+              value={brief.status === "open" ? "closed" : "open"}
+            />
+            <Button type="submit" size="sm" variant="secondary">
+              {brief.status === "open" ? "Close campaign" : "Reopen campaign"}
+            </Button>
+          </form>
+        </div>
       </div>
 
       <Card className="divide-y divide-zinc-100 dark:divide-zinc-800">

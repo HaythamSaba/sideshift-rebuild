@@ -31,9 +31,14 @@ export default async function BrandDashboardPage() {
         </Link>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatTile label="Campaigns" value={stats.total} />
         <StatTile label="Open" value={stats.open} hint="Accepting applications" />
+        <StatTile
+          label="Applicants"
+          value={stats.applicants}
+          hint="Across open campaigns"
+        />
         <StatTile
           label="Committed budget"
           value={usd(stats.budget)}

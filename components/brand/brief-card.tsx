@@ -1,12 +1,8 @@
 import { LinkCard } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { usd, shortDate } from "@/lib/format";
-import {
-  INDUSTRY_LABELS,
-  PLATFORM_LABELS,
-  type Brief,
-  type BriefStatus,
-} from "@/lib/types";
+import { INDUSTRY_LABELS, PLATFORM_LABELS, type BriefStatus } from "@/lib/types";
+import type { BriefWithCounts } from "@/lib/queries/briefs";
 
 const statusTone: Record<BriefStatus, "green" | "zinc"> = {
   open: "green",
@@ -14,7 +10,9 @@ const statusTone: Record<BriefStatus, "green" | "zinc"> = {
   archived: "zinc",
 };
 
-export function BriefCard({ brief }: { brief: Brief }) {
+export function BriefCard({ brief }: { brief: BriefWithCounts }) {
+  const { applicantCount, approvedCount } = brief;
+
   return (
     <LinkCard href={`/briefs/${brief.id}`} className="p-4">
       <div className="flex items-start justify-between gap-3">
@@ -30,9 +28,15 @@ export function BriefCard({ brief }: { brief: Brief }) {
         <span aria-hidden>·</span>
         <span>{usd(brief.budget_total)} budget</span>
       </div>
-      <p className="mt-2 text-xs text-zinc-400">
-        Posted {shortDate(brief.created_at)}
-      </p>
+      <div className="mt-3 flex items-center justify-between text-xs text-zinc-400">
+        <span>Posted {shortDate(brief.created_at)}</span>
+        <span className="font-medium text-zinc-600 dark:text-zinc-300">
+          {applicantCount === 0
+            ? "No applicants yet"
+            : `${applicantCount} applicant${applicantCount === 1 ? "" : "s"}`}
+          {approvedCount > 0 ? ` · ${approvedCount} approved` : ""}
+        </span>
+      </div>
     </LinkCard>
   );
 }

@@ -2,17 +2,46 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import type { Brief } from "@/lib/types";
 
-// All campaigns owned by a brand, newest first.
-export async function getBriefsByBrand(brandId: string): Promise<Brief[]> {
+export type BriefWithCounts = Brief & {
+  applicantCount: number;
+  approvedCount: number;
+};
+
+// All campaigns owned by a brand, newest first, each with applicant tallies.
+export async function getBriefsByBrand(
+  brandId: string,
+): Promise<BriefWithCounts[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase
+
+  const { data: briefs, error } = await supabase
     .from("briefs")
     .select("*")
     .eq("brand_id", brandId)
     .order("created_at", { ascending: false });
-
   if (error) throw error;
-  return (data ?? []) as Brief[];
+
+  const ids = (briefs ?? []).map((b) => b.id);
+  const counts = new Map<string, { total: number; approved: number }>();
+
+  if (ids.length > 0) {
+    const { data: apps } = await supabase
+      .from("applications")
+      .select("brief_id, status")
+      .in("brief_id", ids);
+
+    for (const a of apps ?? []) {
+      const c = counts.get(a.brief_id) ?? { total: 0, approved: 0 };
+      c.total += 1;
+      if (a.status === "approved") c.approved += 1;
+      counts.set(a.brief_id, c);
+    }
+  }
+
+  return (briefs ?? []).map((b) => ({
+    ...(b as Brief),
+    applicantCount: counts.get(b.id)?.total ?? 0,
+    approvedCount: counts.get(b.id)?.approved ?? 0,
+  }));
 }
 
 // A single campaign. RLS keeps a brand from reading another brand's draft.
@@ -34,15 +63,17 @@ export type BriefStats = {
   total: number;
   open: number;
   budget: number;
+  applicants: number;
 };
 
-// Dashboard tiles: campaign counts + committed budget across open campaigns.
-export function summarizeBriefs(briefs: Brief[]): BriefStats {
+// Dashboard tiles: campaign counts, committed budget, and total applicants
+// across open campaigns.
+export function summarizeBriefs(briefs: BriefWithCounts[]): BriefStats {
+  const open = briefs.filter((b) => b.status === "open");
   return {
     total: briefs.length,
-    open: briefs.filter((b) => b.status === "open").length,
-    budget: briefs
-      .filter((b) => b.status === "open")
-      .reduce((sum, b) => sum + b.budget_total, 0),
+    open: open.length,
+    budget: open.reduce((sum, b) => sum + b.budget_total, 0),
+    applicants: open.reduce((sum, b) => sum + b.applicantCount, 0),
   };
 }

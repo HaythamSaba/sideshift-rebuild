@@ -55,3 +55,22 @@ export async function createBriefAction(
   revalidatePath("/dashboard");
   redirect(`/briefs/${data.id}`);
 }
+
+// Brand closes or reopens a campaign. Closing stops new applications and drops
+// it from the creator browse list; existing threads are untouched.
+export async function setBriefStatusAction(formData: FormData) {
+  const profile = await requireRole("brand");
+  const briefId = String(formData.get("briefId") ?? "");
+  const status = String(formData.get("status") ?? "");
+  if (!briefId || (status !== "open" && status !== "closed")) return;
+
+  const supabase = await createClient();
+  await supabase
+    .from("briefs")
+    .update({ status })
+    .eq("id", briefId)
+    .eq("brand_id", profile.id);
+
+  revalidatePath(`/briefs/${briefId}`);
+  revalidatePath("/dashboard");
+}
