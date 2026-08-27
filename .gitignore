@@ -4,15 +4,30 @@ dist/
 build/
 .next/
 out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
 
 # Env / secrets
 .env
 .env.local
+.env*.local
 *.local
+!.env.example
+
+# Vercel
+.vercel
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
 
 # OS / editor cruft
 .DS_Store
 Thumbs.db
+*.pem
 
 # NOTE: .agent-logs/ is intentionally NOT ignored.
 # The agent prompt/response logs are part of the submission and ship with the repo.
