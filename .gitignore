@@ -1,0 +1,18 @@
+# Dependencies / build output
+node_modules/
+dist/
+build/
+.next/
+out/
+
+# Env / secrets
+.env
+.env.local
+*.local
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+
+# NOTE: .agent-logs/ is intentionally NOT ignored.
+# The agent prompt/response logs are part of the submission and ship with the repo.
